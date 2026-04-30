@@ -14,8 +14,6 @@
 import os
 from importlib.metadata import PackageNotFoundError, version
 
-from .vllm_rollout import ServerAdapter  # noqa: F401
-
 
 def get_version(pkg):
     try:
@@ -40,3 +38,14 @@ if "ROCM_PATH" in os.environ:
         vllm_package_version = match.group(1)
     else:
         raise ValueError(f"Warning: Could not parse version format: {vllm_package_version}")
+
+
+__all__ = ["ServerAdapter"]
+
+
+def __getattr__(name):
+    if name == "ServerAdapter":
+        from .vllm_rollout import ServerAdapter
+
+        return ServerAdapter
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
